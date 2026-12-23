@@ -22,7 +22,7 @@ Open http://localhost:5173 and use **Sign in** (top right) to pick a demo person
 
 | Screen | What it shows |
 |---|---|
-| Home | Signed in, the top of the home screen is **For you today**: what needs this person's attention (a bill to pay, overdue instalments, a fee voucher, a complaint waiting for "Is it fixed?", missing documents), each with one button |
+| Home | Signed in, the top of the home screen is **For you today**: what needs this person's attention (a bill to pay, overdue instalments, a fee voucher, a complaint waiting for "Is it fixed?", missing documents), each with one button. Below it, the big buttons are the ones for this person. See "Home buttons" below |
 | Ask a question | Chat assistant. Shows which sources it checked, then answers with cards: steps, fees (with a Marla/Kanal picker), forms, tap-to-call numbers |
 | How do I…? | 10 plain-language topics, then each service with steps, document checklist (tick and print), stamp paper, fees, timings, forms and contacts |
 | Report a problem | Guided chat (sign-in needed). The resident writes in English, Roman Urdu or Urdu, or taps a common problem. See "Complaint intake" below |
@@ -46,6 +46,23 @@ Open http://localhost:5173 and use **Sign in** (top right) to pick a demo person
 | Farah Siddiqui | Resident of Phase 1 and member of a second plot in Phase 5; a street-light complaint waits for her "Is it fixed?" answer |
 
 All money figures for the demo people are demo values, not DHA records.
+
+### Home buttons
+
+`public/js/home.js` picks the buttons from the account (what the person has with DHA), not from the demo person, so they change when the account does.
+
+| Has with DHA | Groups on the home screen |
+|---|---|
+| Nothing yet (Ayesha) | **Buying in DHA**: buy a plot, how buying works, check a plot, what could I build, Sales Lounge. After booking: my plot booking. After the down payment she gets a member's buttons |
+| A plot, still paying (Bilal) | **Your plot**: instalments first, then dues and NDC, build, sell or gift, allotment letter, report a problem |
+| A plot, fully paid or building started (Sana) | **Your plot**: build a house first, then my plot, contractor passes, dues and NDC, sell or gift, report a problem |
+| Lives in DHA (Imran) | **Your home in DHA**: report a problem, my complaints, society bills, E-Tag and passes; owners also rent out and sell or gift |
+| Lives in DHA and has another plot (Farah) | Both: **Your home in DHA** and **Your plot** |
+| Not signed in | Every service, in one grid |
+
+The question box above the buttons already holds a question for that person, as real text: send it as it is, change it, or clear it. The questions are in `QUESTIONS` in `home.js` (Urdu in `i18n.js`).
+
+**Help and information** (ask, how do I, phone numbers, forms) is on every signed-in home screen. A hidden button is not a blocked service: everything still opens from *How do I…?*, the assistant or its link.
 
 ### Demo script (about 5 minutes)
 
@@ -247,6 +264,7 @@ core/membership_client.js REST client for the membership portal (MEMBERSHIP_BASE
 core/applications.js site plan and building plan applications in plain words, chat answer, membership events
 core/smoke_test.js end-to-end test of the complaint loop, a marketplace purchase and the construction checklist
 membership_stub/membership.js  membership portal stub: DHA's sample dump in store/membership_stub.sqlite, REST API under /membership/api, events, office and payment simulator
+public/js/home.js              which home buttons each person sees
 public/js/applications.js      application cards on Build a house and My account
 cms_stub/cms.js    CMS stub: store/cms_stub.sqlite, REST API under /cms/api, status events, field-team simulator
 agent_server.js    live AI tool loop on the server, final_answer with citations, retries and fallback

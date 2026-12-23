@@ -271,6 +271,31 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check('demo panel knows when the data was reset', !!demoSum.seeded_at && demoSum.baseline.to < new Date().toISOString().slice(0, 10), `${demoSum.seeded_at} ${demoSum.baseline.to}`);
   check('demo panel counts the bill paid online', demoSum.live.saved.some(x => x.event === "bill_paid_online" && x.n === 1));
 
+  // 21. The home buttons follow what each person has with DHA.
+  const { groupsFor, questionFor } = await import('../public/js/home.js');
+  const home = async (cnic, extra) => {
+    const g = groupsFor(await api(cnic, 'GET', '/api/me'), extra);
+    return { groups: g.map(x => x.key).join(' '), keys: g.flatMap(x => x.tiles.map(t => t.key)) };
+  };
+  const nobody = '00000-0000000-0';
+  const buyer = groupsFor({ cnic: nobody, memberships: [], residences: [] }).flatMap(g => g.tiles.map(t => t.key));
+  check('home: a prospect sees buying, not complaints or bills', buyer.includes('market') && !buyer.some(k => ['report', 'complaints', 'bills', 'build'].includes(k)), buyer.join(' '));
+  const hb = await home(BILAL);
+  check('home: a paying member starts with instalments, no plots for sale', hb.groups === 'plot help' && hb.keys[0] === 'payments' && !hb.keys.includes('market') && !hb.keys.includes('bills'), hb.keys.join(' '));
+  const hs = await home(SANA);
+  check('home: an owner-builder starts with building', hs.groups === 'plot help' && hs.keys[0] === 'build' && hs.keys.includes('workers'), hs.keys.join(' '));
+  const hi = await home(IMRAN);
+  check('home: a resident sees complaints and bills, not building or buying', hi.groups === 'home help' && ['report', 'complaints', 'bills'].every(k => hi.keys.includes(k)) && !hi.keys.some(k => ['market', 'build'].includes(k)), hi.keys.join(' '));
+  const hf = await home(FARAH);
+  check('home: a resident with a second plot sees both groups', hf.groups === 'home plot help' && ['report', 'bills', 'payments', 'build'].every(k => hf.keys.includes(k)), hf.keys.join(' '));
+  const question = async cnic => questionFor(await api(cnic, 'GET', '/api/me'));
+  const asked = { bilal: await question(BILAL), sana: await question(SANA), imran: await question(IMRAN), farah: await question(FARAH) };
+  const focusOf = q => require('./intent').detect(q)?.focus;
+  check('home: each person gets their own question', new Set([questionFor(null), questionFor({ memberships: [], residences: [] }), ...Object.values(asked)]).size === 6, Object.values(asked).join(' / '));
+  check('home: the questions about dues and bills are answered from the account', focusOf(asked.bilal) === 'dues' && focusOf(asked.farah) === 'dues' && focusOf(asked.imran) === 'bills');
+  check('home: the building question names the plot size', /10 Marla/.test(asked.sana), asked.sana);
+  check('home: no button appears twice', [hb, hs, hi, hf].every(h => new Set(h.keys).size === h.keys.length));
+
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

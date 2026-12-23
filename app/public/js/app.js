@@ -4,6 +4,7 @@ import * as P from './portal.js';
 import * as B from './build.js';
 import * as DM from './demo.js';
 import * as I from './i18n.js';
+import { groupsFor, questionFor } from './home.js';
 
 // ---------- Icons (Lucide-style strokes) ----------
 
@@ -167,30 +168,37 @@ const SHORT_NAMES = {
 
 // ---------- Views ----------
 
-function homeView() {
+function tile(t, cls = '') {
+  return `<a class="tile ${t.accent ? 'tile-accent' : ''} ${cls}" href="${esc(t.href)}"><div class="tile-icon">${icon(t.icon)}</div><div><strong>${esc(t.title)}</strong><span>${esc(t.sub)}</span></div></a>`;
+}
+
+// A group of home buttons (home.js decides which). Not signed in: one plain grid with every service.
+function tileGroup(g) {
+  if (g.key === 'all') {
+    return `<section class="tiles">${g.tiles.map(t => (t.key === 'account' ? tile(t, 'wide-tile').replace(/<\/a>$/, `${icon('right')}</a>`) : tile(t))).join('')}</section>`;
+  }
+  return `<section class="tile-group" aria-labelledby="tg-${g.key}">
+      <h2 id="tg-${g.key}">${esc(g.title)}</h2>${g.place ? `<p class="muted small tg-place">${esc(g.place)}</p>` : ''}
+      <div class="tiles ${g.key === 'help' ? 'tiles-help' : 'tiles-fill'}">${g.tiles.map(t => tile(t)).join('')}</div>
+    </section>`;
+}
+
+async function homeView() {
+  const account = await P.homeAccount();
+  const groups = groupsFor(...account);
+  const question = I.t(questionFor(account[0]));
   const notices = K.kb().notices.filter(n => n.status === 'active').slice(0, 3);
   return `
     <section class="hello">
       <h1>Assalam-o-Alaikum.<br>How can we help you today?</h1>
-      <p class="muted">Ask in your own words, or tap one of the big buttons below.</p>
+      <p class="muted">Send this question, change it or type your own. Or tap one of the big buttons below.</p>
       <form class="askbox" data-action="home-ask">
-        <input name="q" dir="auto" placeholder="For example: How do I transfer my plot to my son?" aria-label="Type your question" autocomplete="off">
+        <input name="q" type="search" dir="auto" value="${esc(question)}" placeholder="Type your question here…" aria-label="Type your question" autocomplete="off">
         <button class="btn" type="submit">${icon('send')}Ask</button>
       </form>
     </section>
     <div id="for-you"></div>
-    <section class="tiles">
-      <a class="tile" href="#/ask"><div class="tile-icon">${icon('chat')}</div><div><strong>Ask a question</strong><span>Our assistant answers using DHA's official procedures</span></div></a>
-      <a class="tile" href="#/services"><div class="tile-icon">${icon('list')}</div><div><strong>How do I…?</strong><span>Steps, documents and fees for every DHA service</span></div></a>
-      <a class="tile tile-accent" href="#/report"><div class="tile-icon">${icon('alert')}</div><div><strong>Report a problem</strong><span>Tell us in your own words: plumber, water, electricity, street lights and more</span></div></a>
-      <a class="tile tile-accent" href="#/my-complaints"><div class="tile-icon">${icon('clock')}</div><div><strong>My complaints</strong><span>See every update, and tell us when it is fixed</span></div></a>
-      <a class="tile" href="#/market"><div class="tile-icon">${icon('map')}</div><div><strong>Buy a plot</strong><span>DHA plots for sale, prices and payment plans</span></div></a>
-      <a class="tile" href="#/build"><div class="tile-icon">${icon('building')}</div><div><strong>Build a house</strong><span>Steps, building limits, fees and fines for your plot size</span></div></a>
-      <a class="tile" href="#/contacts"><div class="tile-icon">${icon('phone')}</div><div><strong>Phone numbers</strong><span>Emergency, security, offices and helplines</span></div></a>
-      <a class="tile" href="#/forms"><div class="tile-icon">${icon('file')}</div><div><strong>Forms</strong><span>Download and print DHA forms</span></div></a>
-      <a class="tile wide-tile" href="#/my-account"><div class="tile-icon">${icon('banknote')}</div>
-        <div style="flex:1"><strong>My property, installments and bills</strong><br><span>Plot details, payment plan and overdue installments, society bills and payment history</span></div>${icon('right')}</a>
-    </section>
+    ${groups.map(tileGroup).join('')}
     ${notices.length ? `<section class="section"><h2>${icon('bell', 'inline-ic')} Latest notices</h2><div class="notice-list">
       ${notices.map(n => `<div class="notice"><strong>${esc(n.title)}</strong><span class="muted small">${esc(n.issue_date || n.effective_from)}</span><div>${esc(n.summary)}</div></div>`).join('')}
     </div></section>` : ''}`;
@@ -706,13 +714,15 @@ async function loadSearchStatus() {
 
 // ---------- Router ----------
 
+let renderNo = 0;
 async function render() {
+  const no = ++renderNo;
   const [path, query] = location.hash.replace(/^#/, '').split('?');
   const parts = (path || '/').split('/').filter(Boolean);
   const params = new URLSearchParams(query || '');
   let html;
   switch (parts[0]) {
-    case undefined: html = homeView(); break;
+    case undefined: html = await homeView(); break;
     case 'services': html = servicesView(parts[1]); break;
     case 'service': html = serviceView(parts[1]); break;
     case 'ask': html = chatView(); break;
@@ -729,8 +739,9 @@ async function render() {
     case 'my-account': html = await P.accountView(params); break;
     case 'settings': html = settingsView(); break;
     case 'demo': html = await DM.demoView(); break;
-    default: html = homeView();
+    default: html = await homeView();
   }
+  if (no !== renderNo) return; // a newer screen was opened while this one was loading
   // Staff pages stay in English; DHA's own procedures are shown as published, left to right.
   const staff = ['settings', 'demo'].includes(parts[0]);
   view.toggleAttribute('data-no-tr', staff);
