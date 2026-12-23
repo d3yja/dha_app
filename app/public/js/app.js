@@ -4,7 +4,7 @@ import * as P from './portal.js';
 import * as B from './build.js';
 import * as DM from './demo.js';
 import * as I from './i18n.js';
-import { groupsFor } from './home.js';
+import { groupsFor, questionFor } from './home.js';
 
 // ---------- Icons (Lucide-style strokes) ----------
 
@@ -184,14 +184,16 @@ function tileGroup(g) {
 }
 
 async function homeView() {
-  const groups = groupsFor(...await P.homeAccount());
+  const account = await P.homeAccount();
+  const groups = groupsFor(...account);
+  const question = I.t(questionFor(account[0]));
   const notices = K.kb().notices.filter(n => n.status === 'active').slice(0, 3);
   return `
     <section class="hello">
       <h1>Assalam-o-Alaikum.<br>How can we help you today?</h1>
-      <p class="muted">Ask in your own words, or tap one of the big buttons below.</p>
+      <p class="muted">Send this question, change it or type your own. Or tap one of the big buttons below.</p>
       <form class="askbox" data-action="home-ask">
-        <input name="q" dir="auto" placeholder="For example: How do I transfer my plot to my son?" aria-label="Type your question" autocomplete="off">
+        <input name="q" type="search" dir="auto" value="${esc(question)}" placeholder="Type your question here…" aria-label="Type your question" autocomplete="off">
         <button class="btn" type="submit">${icon('send')}Ask</button>
       </form>
     </section>

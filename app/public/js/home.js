@@ -39,6 +39,30 @@ const T = {
 const pick = (...keys) => keys.filter(Boolean).map(key => ({ key, ...T[key] }));
 const place = p => [`Plot ${p.plot_no}`, `Street ${p.street}`, `Sector ${p.sector}`, `Phase ${p.phase}`].join(', ');
 
+// The question already typed in the home screen's box: a real question for this person, to send as it is or change.
+// To use other questions in the demo, change them here (and their Urdu in i18n.js).
+const QUESTIONS = {
+  guest: 'How do I transfer my plot to my son?',
+  prospect: 'What is the price of a 1 Kanal plot in Phase 5?',
+  paying: 'How much is due on my plot, and when?',
+  builder: size => `How much can I build on my ${size} plot?`,
+  resident: 'How much is my society bill?',
+  residentWithPlot: 'How much do I owe on my plot and my house?',
+  owner: 'What documents do I need for an NDC?',
+};
+
+const isPaying = m => !!(m.installments?.remaining || m.installments?.overdue_count);
+
+export function questionFor(me) {
+  if (!me) return QUESTIONS.guest;
+  const empty = (me.memberships || []).filter(m => !m.built);
+  if (me.residences?.length) return empty.length ? QUESTIONS.residentWithPlot : QUESTIONS.resident;
+  if (!empty.length) return me.memberships?.length ? QUESTIONS.owner : QUESTIONS.prospect;
+  const toBuild = empty.find(m => (m.build_done || []).length || !isPaying(m));
+  const size = (toBuild?.size_label || '').replace(/ \(.*/, ''); // "10 Marla (250 sq yd)" -> "10 Marla"
+  return size ? QUESTIONS.builder(size) : QUESTIONS.paying;
+}
+
 // me: the /api/me reply, or null when nobody is signed in.
 // extra: { complaints, bookings } counts, for buttons that only matter once there is something to see.
 // Returns [{ key, title, place, tiles }]; the "help" group is the same for everyone and is drawn smaller.
@@ -58,7 +82,7 @@ export function groupsFor(me, extra = {}) {
   }
 
   if (empty.length) {
-    const paying = empty.some(m => m.installments?.remaining || m.installments?.overdue_count);
+    const paying = empty.some(isPaying);
     const building = empty.some(m => (m.build_done || []).length) || !paying;
     const mine = paying ? 'payments' : 'plot';
     const report = !homes.length && 'reportPlot'; // residents already have it in their own group

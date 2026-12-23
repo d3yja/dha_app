@@ -60,6 +60,8 @@ All money figures for the demo people are demo values, not DHA records.
 | Lives in DHA and has another plot (Farah) | Both: **Your home in DHA** and **Your plot** |
 | Not signed in | Every service, in one grid |
 
+The question box above the buttons already holds a question for that person, as real text: send it as it is, change it, or clear it. The questions are in `QUESTIONS` in `home.js` (Urdu in `i18n.js`).
+
 **Help and information** (ask, how do I, phone numbers, forms) is on every signed-in home screen. A hidden button is not a blocked service: everything still opens from *How do I…?*, the assistant or its link.
 
 ### Demo script (about 5 minutes)

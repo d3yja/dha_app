@@ -32,8 +32,9 @@ const EXACT = {
 
   // Home
   'Assalam-o-Alaikum.': 'السلام علیکم۔', 'How can we help you today?': 'آج ہم آپ کی کیا مدد کر سکتے ہیں؟',
-  'Ask in your own words, or tap one of the big buttons below.': 'اپنے الفاظ میں پوچھیں، یا نیچے دیے گئے بڑے بٹنوں میں سے کوئی ایک دبائیں۔',
-  'For example: How do I transfer my plot to my son?': 'مثلاً: میں اپنا پلاٹ اپنے بیٹے کے نام کیسے منتقل کروں؟',
+  'Send this question, change it or type your own. Or tap one of the big buttons below.': 'یہ سوال بھیجیں، اسے بدلیں یا اپنا سوال لکھیں۔ یا نیچے دیے گئے بڑے بٹنوں میں سے کوئی ایک دبائیں۔',
+  'What is the price of a 1 Kanal plot in Phase 5?': 'فیز 5 میں 1 کنال پلاٹ کی قیمت کیا ہے؟', 'How much is due on my plot, and when?': 'میرے پلاٹ کے کتنے واجبات ہیں اور کب ادا کرنے ہیں؟',
+  'How much is my society bill?': 'میرا سوسائٹی بل کتنا ہے؟', 'How much do I owe on my plot and my house?': 'میرے پلاٹ کے واجبات اور گھر کا بل کتنا ہے؟',
   'Type your question': 'اپنا سوال لکھیں', 'Type your question here…': 'اپنا سوال یہاں لکھیں…', Ask: 'پوچھیں', Send: 'بھیجیں',
   'Ask a question': 'سوال پوچھیں', "Our assistant answers using DHA's official procedures": 'ہمارا معاون ڈی ایچ اے کے سرکاری طریقۂ کار کے مطابق جواب دیتا ہے',
   'How do I…?': 'میں کیسے کروں…؟', 'Steps, documents and fees for every DHA service': 'ڈی ایچ اے کی ہر سروس کے مراحل، کاغذات اور فیس',
@@ -274,6 +275,7 @@ const addr = s => s.replace(/, /g, '، ').replace(/sq yd|sq ft|\b(House|Plot|plo
 const place = s => (ADDR_RX.test(s) && /House|Plot|Street|Sector|Phase|Marla|Kanal/.test(s) ? addr(s) : t(s));
 
 const P = [
+  [/^How much can I build on my (.+) plot\?$/, (_, s) => `میں اپنے ${addr(s)} پلاٹ پر کتنا بنا سکتا ہوں؟`],
   [/^Assalam-o-Alaikum, (.+)\.$/, (_, n) => `السلام علیکم، ${n}۔`],
   [/^(.+) is personal, so we need to know who you are first\.$/, (_, w) => `${t(w)} ذاتی معلومات ہیں، اس لیے پہلے ہمیں جاننا ہے کہ آپ کون ہیں۔`],
   [/^(.+) · CNIC ([\d-]+)$/, (_, l, c) => `${t(l)} · شناختی کارڈ ${c}`],

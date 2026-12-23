@@ -272,7 +272,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check('demo panel counts the bill paid online', demoSum.live.saved.some(x => x.event === "bill_paid_online" && x.n === 1));
 
   // 21. The home buttons follow what each person has with DHA.
-  const { groupsFor } = await import('../public/js/home.js');
+  const { groupsFor, questionFor } = await import('../public/js/home.js');
   const home = async (cnic, extra) => {
     const g = groupsFor(await api(cnic, 'GET', '/api/me'), extra);
     return { groups: g.map(x => x.key).join(' '), keys: g.flatMap(x => x.tiles.map(t => t.key)) };
@@ -288,6 +288,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   check('home: a resident sees complaints and bills, not building or buying', hi.groups === 'home help' && ['report', 'complaints', 'bills'].every(k => hi.keys.includes(k)) && !hi.keys.some(k => ['market', 'build'].includes(k)), hi.keys.join(' '));
   const hf = await home(FARAH);
   check('home: a resident with a second plot sees both groups', hf.groups === 'home plot help' && ['report', 'bills', 'payments', 'build'].every(k => hf.keys.includes(k)), hf.keys.join(' '));
+  const question = async cnic => questionFor(await api(cnic, 'GET', '/api/me'));
+  const asked = { bilal: await question(BILAL), sana: await question(SANA), imran: await question(IMRAN), farah: await question(FARAH) };
+  const focusOf = q => require('./intent').detect(q)?.focus;
+  check('home: each person gets their own question', new Set([questionFor(null), questionFor({ memberships: [], residences: [] }), ...Object.values(asked)]).size === 6, Object.values(asked).join(' / '));
+  check('home: the questions about dues and bills are answered from the account', focusOf(asked.bilal) === 'dues' && focusOf(asked.farah) === 'dues' && focusOf(asked.imran) === 'bills');
+  check('home: the building question names the plot size', /10 Marla/.test(asked.sana), asked.sana);
   check('home: no button appears twice', [hb, hs, hi, hf].every(h => new Set(h.keys).size === h.keys.length));
 
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
