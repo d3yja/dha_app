@@ -47,6 +47,23 @@ const EXACT = {
   'Plot details, payment plan and overdue installments, society bills and payment history': 'پلاٹ کی تفصیل، ادائیگی کا منصوبہ، واجب الادا اقساط، سوسائٹی بل اور ادائیگیوں کا ریکارڈ',
   'Latest notices': 'تازہ نوٹس',
 
+  // Home: buttons by who is signed in (home.js)
+  'Your home in DHA': 'ڈی ایچ اے میں آپ کا گھر', 'Your plot': 'آپ کا پلاٹ', 'Your property': 'آپ کی جائیداد', 'Buying in DHA': 'ڈی ایچ اے میں خریداری', 'Help and information': 'مدد اور معلومات',
+  'My society bills': 'میرے سوسائٹی بل', 'See and pay your bill, and past payments': 'اپنا بل دیکھیں اور ادا کریں، اور پچھلی ادائیگیاں دیکھیں',
+  'E-Tag and staff passes': 'ای ٹیگ اور ملازمین کے پاس', 'For your car, maid, driver and visitors': 'آپ کی گاڑی، ملازمہ، ڈرائیور اور مہمانوں کے لیے',
+  'Rent out my house': 'اپنا گھر کرائے پر دیں', 'NOC for new tenants, and when they leave': 'نئے کرایہ داروں کے لیے این او سی، اور ان کے جانے پر',
+  'Sell or gift my house': 'اپنا گھر بیچیں یا تحفے میں دیں', 'Sell or gift my plot': 'اپنا پلاٹ بیچیں یا تحفے میں دیں',
+  'My plot and instalments': 'میرا پلاٹ اور اقساط', 'What is due, what is paid and the full schedule': 'کیا واجب الادا ہے، کیا ادا ہو چکا، اور مکمل شیڈول',
+  'My plot': 'میرا پلاٹ', 'Plot details, membership and payment history': 'پلاٹ کی تفصیل، ممبرشپ اور ادائیگیوں کا ریکارڈ',
+  'My property': 'میری جائیداد', 'Property details, membership and payment history': 'جائیداد کی تفصیل، ممبرشپ اور ادائیگیوں کا ریکارڈ',
+  'Contractor and labour passes': 'ٹھیکیدار اور مزدوروں کے پاس', 'Security registration before work starts': 'کام شروع ہونے سے پہلے سیکیورٹی رجسٹریشن',
+  'Street lights, garbage, roads and more near your plot': 'آپ کے پلاٹ کے قریب اسٹریٹ لائٹ، کچرا، سڑکیں اور بہت کچھ',
+  'My plot booking': 'میری پلاٹ بکنگ', 'Your plot, and what to pay to confirm it': 'آپ کا پلاٹ، اور تصدیق کے لیے کتنی ادائیگی کرنی ہے',
+  'How buying works': 'خریداری کا طریقہ', 'Transfer steps, papers and charges': 'منتقلی کے مراحل، کاغذات اور فیس',
+  'Check a plot before you buy': 'خریدنے سے پہلے پلاٹ کی تصدیق کریں', 'Ask DHA to verify the plot and its owner': 'ڈی ایچ اے سے پلاٹ اور مالک کی تصدیق کروائیں',
+  'DHA Sales Lounge': 'ڈی ایچ اے سیلز لاؤنج', "Buy from an owner with DHA's help": 'ڈی ایچ اے کی مدد سے مالک سے خریدیں',
+  'What could I build?': 'میں کیا بنا سکتا ہوں؟', 'Building limits, steps and fees for each plot size': 'ہر سائز کے پلاٹ کے لیے تعمیر کی حدیں، مراحل اور فیس',
+
   // Home: "For you"
   'For you today': 'آج آپ کے لیے', 'Nothing needs your attention today.': 'آج آپ کے لیے کوئی کام باقی نہیں۔',
   'Your bills, instalments, applications and complaints are all up to date.': 'آپ کے بل، اقساط، درخواستیں اور شکایات سب درست ہیں۔',

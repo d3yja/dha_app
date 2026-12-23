@@ -110,7 +110,26 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 20
 .tile.tile-soon { background: repeating-linear-gradient(135deg, #fafaf7, #fafaf7 12px, #f3f3ee 12px, #f3f3ee 24px); border-style: dashed; }
 .tile.tile-soon .tile-icon { background: #e7e7e1; color: #6b6b62; }
 .wide-tile { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; }
+.tile-group { margin-bottom: 28px; }
+.tile-group h2 { margin-bottom: 12px; }
+.tile-group h2:has(+ .tg-place) { margin-bottom: 2px; }
+.tg-place { margin-bottom: 12px; }
+/* Any number of buttons fills its rows: a last row of two shares the width, a last one alone takes it. */
+@media (min-width: 821px) {
+  .tiles-fill { grid-template-columns: repeat(6, 1fr); }
+  .tiles-fill .tile { grid-column: span 2; }
+  .tiles-fill .tile:nth-last-child(2):nth-child(3n+1), .tiles-fill .tile:nth-last-child(2):nth-child(3n+1) + .tile { grid-column: span 3; }
+  .tiles-fill .tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+}
+/* The same four for everyone, so they are smaller than the person's own buttons. */
+.tiles-help { grid-template-columns: 1fr 1fr; }
+.tiles-help .tile { flex-direction: row; align-items: center; min-height: 0; padding: 14px 18px; gap: 14px; }
+.tiles-help .tile-icon { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+.tiles-help .tile-icon svg { width: 24px; height: 24px; }
+.tiles-help .tile strong { font-size: 1.05rem; }
 .wide-tile > div { display: block; }
+.wide-tile > div:not(.tile-icon) { flex: 1; }
+.wide-tile strong { display: block; }
 .badge {
   display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
   background: var(--surface-2); color: var(--ink-2); white-space: nowrap;
@@ -268,12 +287,14 @@ td, th { overflow-wrap: anywhere; }
 /* ---------- Responsive ---------- */
 @media (max-width: 820px) {
   .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles-fill .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .grid-2, .mode-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   html { font-size: 18px; }
   main { padding: 18px 16px 28px; }
   .tiles { grid-template-columns: 1fr; }
+  .tiles-fill .tile-icon { flex: none; }
   .tile { min-height: 0; flex-direction: row; align-items: center; padding: 16px; }
   .tile > div { display: flex; flex-direction: column; }
   .wide-tile { flex-direction: row; }

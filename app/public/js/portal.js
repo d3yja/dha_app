@@ -384,6 +384,16 @@ function billPay(r, params) {
     <p class="small muted" style="margin:8px 0 0">Demo: no money moves.</p></div>`;
 }
 
+// ---------- Home: who this is, for the buttons (home.js) ----------
+
+// [account, counts] for groupsFor(); [null] when nobody is signed in or the account cannot be read.
+export async function homeAccount() {
+  if (!signedIn()) return [null];
+  const [me, complaints, bookings] = await Promise.all([refreshMe().catch(() => null),
+    api('/api/my/complaints').catch(() => []), api('/api/market/bookings').catch(() => [])]);
+  return [me, { complaints: complaints.length, bookings: bookings.filter(b => b.status === 'token_paid').length }];
+}
+
 // ---------- Home: what needs this person's attention today ----------
 
 async function forYou() {
